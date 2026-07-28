@@ -1,0 +1,50 @@
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+
+public class IntegrationTest {
+
+    Broker queue;
+    Worker worker;
+
+    @BeforeEach
+    void set() {
+        queue = new Broker();
+        worker = new Worker(queue);
+    }
+
+    /**
+     * Test:
+     * Expected Results:
+     */
+    @Test
+    public void testWorker() {
+
+        long[] jobIds = new long[3];
+
+        // Enqueue valid Job
+        jobIds[0] = queue.enqueue("ETLPipeline", "ValidPayload");
+
+        // Enqueue invalid Job
+        jobIds[1] = queue.enqueue("VideoProcessing", "InvalidFormat");
+
+        // Enqueue valid job
+        jobIds[2] = queue.enqueue("VideoProcessing", "Video");
+
+        assertDoesNotThrow(() -> worker.consumeAll());
+
+        Job[] jobs = Arrays.stream(jobIds)
+                .mapToObj(queue::getJob)
+                .toArray(Job[]::new);
+
+        assertEquals(Status.COMPLETED, jobs[0].getStatus());
+        assertEquals(Status.FAILED, jobs[1].getStatus());
+        assertEquals(Status.COMPLETED, jobs[2].getStatus());
+
+    }
+
+}

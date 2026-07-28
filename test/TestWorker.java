@@ -2,6 +2,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 public class TestWorker {
 
@@ -69,7 +70,7 @@ public class TestWorker {
         long id = queue.enqueue(invalidType, "invalidPayload");
         Job job = queue.getJob(id);
 
-        worker.consumeAll();
+        assertDoesNotThrow(() -> worker.consumeAll());
 
         assertEquals(Status.FAILED, job.getStatus());
         assertEquals(expectedError, job.getError());
