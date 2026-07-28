@@ -10,6 +10,7 @@ public class Job {
     private String result;
     private String error;
     private final Instant createdAt;
+    private Instant startedAt;
     private Instant completedAt;
 
     public Job(long id, String type, String payload) {
@@ -19,6 +20,9 @@ public class Job {
         this.status = Status.PENDING;
         this.attempts = 0;
         this.createdAt = Instant.now();
+
+        this.result = null;
+        this.error = null;
     }
 
     public long getId() {
@@ -54,16 +58,18 @@ public class Job {
     public void markRunning() {
         transitionTo(Status.RUNNING);
         this.attempts++;
+        this.startedAt = Instant.now();
     }
 
     public void markCompleted(String result) {
         transitionTo(Status.COMPLETED);
-        this.completedAt = Instant.now();
         this.result = result;
+        this.completedAt = Instant.now();
     }
 
     public void markFailed(String error) {
         transitionTo(Status.FAILED);
+        // Should I set completedAt here too ?
         this.error = error;
     }
 
@@ -83,7 +89,12 @@ public class Job {
         return this.createdAt;
     }
 
+    public Instant getStartedAt() {
+        return this.startedAt;
+    }
+
     public Instant getCompletedAt() {
         return this.completedAt;
     }
+
 }

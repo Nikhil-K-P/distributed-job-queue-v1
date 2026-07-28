@@ -9,4 +9,5 @@ public interface JobQueue {
     int size();
 
     boolean isEmpty();
+
 }

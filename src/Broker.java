@@ -1,11 +1,10 @@
-import java.util.LinkedList;
-import java.util.Optional;
-import java.util.Queue;
+import java.util.*;
 
 public class Broker implements JobQueue {
 
     private static long nextId = 0;
-    Queue<Job> jobQueue;
+    private final Queue<Job> jobQueue;
+    private final Map<Long, Job> jobMap = new HashMap<>();
 
     public Broker() {
         jobQueue = new LinkedList<>();
@@ -18,6 +17,7 @@ public class Broker implements JobQueue {
 
         Job job = new Job(jobId, type, payload);
         jobQueue.add(job);
+        jobMap.put(jobId, job);
 
         return jobId;
     }
@@ -29,11 +29,15 @@ public class Broker implements JobQueue {
 
     @Override
     public int size() {
-        return jobQueue.size();
+        return this.jobQueue.size();
     }
 
     @Override
     public boolean isEmpty() {
-        return jobQueue.isEmpty();
+        return this.jobQueue.isEmpty();
+    }
+
+    public Job getJob(long id) {
+        return this.jobMap.get(id);
     }
 }

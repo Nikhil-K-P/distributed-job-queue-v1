@@ -2,6 +2,11 @@ import java.util.Objects;
 
 public class Worker {
 
+    JobQueue queue;
+
+    public Worker(JobQueue queue) {
+        this.queue = queue;
+    }
 
     public JobHandler registry(String type) {
         JobHandler jobHandler;
@@ -32,15 +37,15 @@ public class Worker {
         }
     }
 
-    public void pollAndProcess(JobQueue queue) {
-        queue.dequeue()
+    public void pollAndProcess() {
+        this.queue.dequeue()
                 .ifPresent(this::submitJob);
 
     }
 
-    public void consumeAll(JobQueue queue) {
-        while(!queue.isEmpty()) {
-            pollAndProcess(queue);
+    public void consumeAll() {
+        while(!this.queue.isEmpty()) {
+            pollAndProcess();
         }
     }
 

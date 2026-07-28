@@ -22,7 +22,80 @@ public class TestStateMachine {
     }
 
     @Test
-    public void testMarkRunning() {
+    public void testCompleteCycle() {
 
+        assertEquals(Status.PENDING, job.getStatus());
+
+        // Mark Job as running
+        job.markRunning();
+
+        assertEquals(Status.RUNNING, job.getStatus());
+
+        // Mark Job as complete
+        job.markCompleted("Success!");
+
+        assertEquals(Status.COMPLETED, job.getStatus());
+    }
+
+    @Test
+    public void testFailedCycle() {
+
+        assertEquals(Status.PENDING, job.getStatus());
+
+        // Mark Job as running
+        job.markRunning();
+
+        assertEquals(Status.RUNNING, job.getStatus());
+
+        // Mark Job as failed
+        job.markFailed("Error!");
+
+        assertEquals(Status.FAILED, job.getStatus());
+    }
+
+    @Test
+    public void testPendingToComplete() {
+
+        assertThrowsExactly(IllegalStateException.class , () ->job.markCompleted("Success!"));
+
+    }
+
+    @Test
+    public void testPendingToFailed() {
+
+        assertThrowsExactly(IllegalStateException.class, () -> job.markFailed("Error!"));
+
+    }
+
+    @Test
+    public void testCompletedToRunning() {
+
+        job.markRunning();
+        job.markCompleted("Success!");
+
+        assertThrowsExactly(IllegalStateException.class, () -> job.markRunning());
+
+    }
+
+    @Test
+    public void testCompletedToFailed() {
+
+        job.markRunning();
+        job.markCompleted("Success!");
+
+        assertThrowsExactly(IllegalStateException.class, () -> job.markFailed("Error!"));
+
+    }
+
+    @Test
+    public void testAttempts() {
+
+        // A job should have attempts initialised to 0
+        assertEquals(0, job.getAttempts());
+
+        job.markRunning();
+
+        // attempts should increase by one everytime a job enters running state
+        assertEquals(1, job.getAttempts());
     }
 }
