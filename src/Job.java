@@ -1,4 +1,6 @@
+import java.io.ObjectInputValidation;
 import java.time.Instant;
+import java.util.Objects;
 
 public class Job {
 
@@ -11,18 +13,16 @@ public class Job {
     private String error;
     private final Instant createdAt;
     private Instant startedAt;
-    private Instant completedAt;
+    //Time when the job finished execution, whether successfully or with a failure.
+    private Instant finishedAt;
 
     public Job(long id, String type, String payload) {
         this.id = id;
-        this.type = type;
-        this.payload = payload;
+        this.type = Objects.requireNonNull(type, "Task type cannot be null");
+        this.payload = Objects.requireNonNull(type, "Payload cannot be null");
         this.status = Status.PENDING;
         this.attempts = 0;
         this.createdAt = Instant.now();
-
-        this.result = null;
-        this.error = null;
     }
 
     public long getId() {
@@ -41,13 +41,13 @@ public class Job {
         return this.status;
     }
 
-    private void transitionTo(Status status) {
-        if(this.status == Status.PENDING && status == Status.RUNNING) {
-            this.status = status;
-        } else if(this.status == Status.RUNNING && status == Status.COMPLETED) {
-            this.status = status;
-        } else if(this.status == Status.RUNNING && status == Status.FAILED) {
-            this.status = status;
+    private void transitionTo(Status target) {
+        if(this.status == Status.PENDING && target == Status.RUNNING) {
+            this.status = target;
+        } else if(this.status == Status.RUNNING && target == Status.COMPLETED) {
+            this.status = target;
+        } else if(this.status == Status.RUNNING && target == Status.FAILED) {
+            this.status = target;
         } else {
             throw new IllegalStateException(
                     "A Job cannot move from " + this.status + " to " + status
@@ -64,13 +64,13 @@ public class Job {
     public void markCompleted(String result) {
         transitionTo(Status.COMPLETED);
         this.result = result;
-        this.completedAt = Instant.now();
+        this.finishedAt = Instant.now();
     }
 
     public void markFailed(String error) {
         transitionTo(Status.FAILED);
-        // Should I set completedAt here too ?
         this.error = error;
+        this.finishedAt = Instant.now();
     }
 
     public int getAttempts() {
@@ -93,8 +93,8 @@ public class Job {
         return this.startedAt;
     }
 
-    public Instant getCompletedAt() {
-        return this.completedAt;
+    public Instant getFinishedAt() {
+        return this.finishedAt;
     }
 
 }
