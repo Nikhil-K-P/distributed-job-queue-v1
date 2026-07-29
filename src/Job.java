@@ -1,4 +1,3 @@
-import java.io.ObjectInputValidation;
 import java.time.Instant;
 import java.util.Objects;
 
@@ -19,7 +18,7 @@ public class Job {
     public Job(long id, String type, String payload) {
         this.id = id;
         this.type = Objects.requireNonNull(type, "Task type cannot be null");
-        this.payload = Objects.requireNonNull(type, "Payload cannot be null");
+        this.payload = Objects.requireNonNull(payload, "Payload cannot be null");
         this.status = Status.PENDING;
         this.attempts = 0;
         this.createdAt = Instant.now();
