@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 public class IntegrationTest {
 
-    Broker queue;
+    JobQueue queue;
     Worker worker;
 
     @BeforeEach
@@ -38,7 +38,7 @@ public class IntegrationTest {
         assertDoesNotThrow(() -> worker.consumeAll());
 
         Job[] jobs = Arrays.stream(jobIds)
-                .mapToObj(queue::getJob)
+                .mapToObj(id -> queue.getJob(id).orElseThrow())
                 .toArray(Job[]::new);
 
         assertEquals(Status.COMPLETED, jobs[0].getStatus());

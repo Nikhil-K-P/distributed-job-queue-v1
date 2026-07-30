@@ -1,8 +1,12 @@
-import java.util.*;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.Map;
+import java.util.Queue;
+import java.util.Optional;
 
 public class Broker implements JobQueue {
 
-    private static long nextId = 0;
+    private long nextId = 0;
     private final Queue<Job> jobQueue;
     private final Map<Long, Job> jobMap = new HashMap<>();
 
@@ -37,7 +41,7 @@ public class Broker implements JobQueue {
         return this.jobQueue.isEmpty();
     }
 
-    public Job getJob(long id) {
-        return this.jobMap.get(id);
+    public Optional<Job> getJob(long id) {
+        return Optional.ofNullable(this.jobMap.get(id));
     }
 }
