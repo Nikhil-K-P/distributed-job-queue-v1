@@ -1,38 +1,45 @@
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 public class Worker {
 
-    JobQueue queue;
+    private final JobQueue queue;
+    private final Map<JobType, JobHandler> registry = new HashMap<>();
 
     public Worker(JobQueue queue) {
         this.queue = queue;
     }
 
-    public JobHandler registry(String type) {
-        JobHandler jobHandler;
-        if(Objects.equals(type, "ETLPipeline")) {
-            jobHandler = new ETLHandler();
-        } else if (Objects.equals(type, "VideoProcessing")) {
-            jobHandler = new VideoProcessingHandler();
-        } else {
-            throw new IllegalArgumentException("Input type " + type + "is not supported");
-        }
-        return jobHandler;
+    public void register(JobType type, JobHandler handler) {
+
+        // Validating inputs before adding it to registry
+        Objects.requireNonNull(type, "Type cannot be null");
+        Objects.requireNonNull(handler, "Handler cannot be null");
+
+        registry.put(type, handler);
+
     }
 
     public void submitJob(Job job) {
-        String type = job.getType();
+        JobType jobType = job.getType();
         String payload = job.getPayload();
 
         // First start the job processing i.e. set status to RUNNING
         job.markRunning();
 
+        if (!registry.containsKey(jobType)) {
+            String error = "Unregistered Job Type: " + jobType;
+            job.markFailed(error);
+            return;
+        }
+
+        JobHandler jobHandler = registry.get(jobType);
         try {
-            JobHandler jobHandler = registry(type);
             String result = jobHandler.process(payload);
             job.markCompleted(result);
         } catch (Exception e) {
-            String error = String.valueOf(e);
+            String error = e.getMessage();
             job.markFailed(error);
         }
     }

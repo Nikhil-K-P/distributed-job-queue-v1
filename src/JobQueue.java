@@ -6,7 +6,7 @@ public interface JobQueue {
 
     boolean isEmpty();
 
-    long enqueue(String type, String payload);
+    long enqueue(JobType type, String payload);
 
     Optional<Job> dequeue();
 

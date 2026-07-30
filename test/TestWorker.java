@@ -14,7 +14,10 @@ public class TestWorker {
     @BeforeEach
     void setWorker() {
         queue = new Broker();
+
         worker = new Worker(queue);
+        worker.register(JobType.ANALYTICS_PIPELINE, new AnalyticsPipelineHandler());
+        worker.register(JobType.VIDEO_PROCESSING, new VideoProcessingHandler());
     }
 
     /**
@@ -23,7 +26,7 @@ public class TestWorker {
      */
     @Test
     public void testPollAndProcess() {
-        long id = queue.enqueue("ETLPipeline", "ValidPayload");
+        long id = queue.enqueue(JobType.ANALYTICS_PIPELINE, "{}");
         worker.consumeAll();
         Optional<Job> job = queue.getJob(id);
 
@@ -57,8 +60,8 @@ public class TestWorker {
     public void testInvalidAndValidJobs() {
         long invalidJobId, validJobId;
 
-        invalidJobId = queue.enqueue("VideoProcessing", "InvalidFormat");
-        validJobId = queue.enqueue("VideoProcessing", "Video");
+        invalidJobId = queue.enqueue(JobType.VIDEO_PROCESSING, "InvalidFormat");
+        validJobId = queue.enqueue(JobType.VIDEO_PROCESSING, "{}");
 
         worker.consumeAll();
 
@@ -102,15 +105,14 @@ public class TestWorker {
 
 
     /**
-     * Test: Enqueue a Job with invalid type and call the worker to process it.
+     * Test: Enqueue a Job with unregistered type and call the worker to process it.
      * Expected Results: A job with unregistered 'type' ends 'FAILED' and the worker continues.
      */
     @Test
     public void testInvalidJobType() {
-        String invalidType = "InvalidType";
-        Exception exception = new IllegalArgumentException("Input type " + invalidType + "is not supported");
-        String expectedError = String.valueOf(exception);
-        long id = queue.enqueue(invalidType, "invalidPayload");
+        JobType invalidType = JobType.TEST;
+        String expectedError = "Unregistered Job Type: " + invalidType;
+        long id = queue.enqueue(invalidType, "{}");
 
         assertDoesNotThrow(() -> worker.consumeAll());
 

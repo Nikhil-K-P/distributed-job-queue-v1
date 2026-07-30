@@ -14,7 +14,11 @@ public class IntegrationTest {
     @BeforeEach
     void set() {
         queue = new Broker();
+
         worker = new Worker(queue);
+        worker.register(JobType.ANALYTICS_PIPELINE, new AnalyticsPipelineHandler());
+        worker.register(JobType.VIDEO_PROCESSING, new VideoProcessingHandler());
+
     }
 
     /**
@@ -27,13 +31,13 @@ public class IntegrationTest {
         long[] jobIds = new long[3];
 
         // Enqueue valid Job
-        jobIds[0] = queue.enqueue("ETLPipeline", "ValidPayload");
+        jobIds[0] = queue.enqueue(JobType.ANALYTICS_PIPELINE, "{}");
 
         // Enqueue invalid Job
-        jobIds[1] = queue.enqueue("VideoProcessing", "InvalidFormat");
+        jobIds[1] = queue.enqueue(JobType.VIDEO_PROCESSING, "InvalidFormat");
 
         // Enqueue valid job
-        jobIds[2] = queue.enqueue("VideoProcessing", "Video");
+        jobIds[2] = queue.enqueue(JobType.VIDEO_PROCESSING, "{}");
 
         assertDoesNotThrow(() -> worker.consumeAll());
 

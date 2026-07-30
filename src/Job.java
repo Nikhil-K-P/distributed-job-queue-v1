@@ -4,7 +4,7 @@ import java.util.Objects;
 public class Job {
 
     private final long id;
-    private final String type;
+    private final JobType type;
     private final String payload;
     private Status status;
     private int attempts;
@@ -15,7 +15,7 @@ public class Job {
     //Time when the job finished execution, whether successfully or with a failure.
     private Instant finishedAt;
 
-    public Job(long id, String type, String payload) {
+    public Job(long id, JobType type, String payload) {
         this.id = id;
         this.type = Objects.requireNonNull(type, "Task type cannot be null");
         this.payload = Objects.requireNonNull(payload, "Payload cannot be null");
@@ -28,7 +28,7 @@ public class Job {
         return this.id;
     }
 
-    public String getType() {
+    public JobType getType() {
         return this.type;
     }
 
@@ -49,7 +49,7 @@ public class Job {
             this.status = target;
         } else {
             throw new IllegalStateException(
-                    "A Job cannot move from " + this.status + " to " + status
+                    "A Job cannot move from " + this.status + " to " + target
             );
         }
     }
