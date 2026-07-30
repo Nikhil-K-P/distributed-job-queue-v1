@@ -15,7 +15,7 @@ public class Broker implements JobQueue {
     }
 
     @Override
-    public long enqueue(String type, String payload) {
+    public long enqueue(JobType type, String payload) {
 
         long jobId = ++nextId;
 

@@ -9,7 +9,7 @@ public class TestStateMachine {
 
     @BeforeEach
     void setJob() {
-        job = new Job(1, "Test", "Test");
+        job = new Job(1, JobType.TEST, "Test");
     }
 
     /**

@@ -26,7 +26,7 @@ public class TestBroker {
         long[] dequeueOrder = new long[n];
 
         for(int i = 0; i < n; i++) {
-            enqueueOrder[i] = broker.enqueue("testType", "testPayload");
+            enqueueOrder[i] = broker.enqueue(JobType.TEST, "testPayload");
         }
 
         for(int i = 0; i < n; i++) {
@@ -57,7 +57,7 @@ public class TestBroker {
         HashSet<Long> jobIds = new HashSet<>();
 
         for(int i = 0; i < n; i++) {
-            jobIds.add(broker.enqueue("testType", "testPayload"));
+            jobIds.add(broker.enqueue(JobType.TEST, "testPayload"));
         }
 
         assertEquals(n, jobIds.size());
@@ -78,7 +78,7 @@ public class TestBroker {
      */
     @Test
     public void isNotEmpty() {
-        broker.enqueue("testPayload", "testPayload");
+        broker.enqueue(JobType.TEST, "testPayload");
         assertFalse(broker.isEmpty());
     }
 
@@ -93,7 +93,7 @@ public class TestBroker {
         assertEquals(0, broker.size());
 
         for(int i = 0; i < n; i++){
-            broker.enqueue("testType", "testPayload");
+            broker.enqueue(JobType.TEST, "testPayload");
             assertEquals(i + 1, broker.size());
         }
 

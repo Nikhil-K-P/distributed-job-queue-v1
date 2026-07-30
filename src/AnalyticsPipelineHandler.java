@@ -1,4 +1,4 @@
-public class ETLHandler implements JobHandler {
+public class AnalyticsPipelineHandler implements JobHandler {
 
     @Override
     public String process(String payload) {
