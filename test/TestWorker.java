@@ -1,13 +1,15 @@
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 public class TestWorker {
 
     private Worker worker;
-    private Broker queue;
+    private JobQueue queue;
 
     @BeforeEach
     void setWorker() {
@@ -23,10 +25,26 @@ public class TestWorker {
     public void testPollAndProcess() {
         long id = queue.enqueue("ETLPipeline", "ValidPayload");
         worker.consumeAll();
-        Job job = queue.getJob(id);
-        assertEquals(Status.COMPLETED, job.getStatus());
-        assertNotNull(job.getResult());
-        assertNull(job.getError());
+        Optional<Job> job = queue.getJob(id);
+
+        assertEquals(
+                Status.COMPLETED,
+                queue.getJob(id)
+                        .orElseThrow()
+                        .getStatus()
+        );
+
+        assertNotNull(
+                queue.getJob(id)
+                        .orElseThrow()
+                        .getResult()
+        );
+
+        assertNull(
+                queue.getJob(id)
+                        .orElseThrow()
+                        .getError()
+        );
     }
 
 
@@ -38,23 +56,48 @@ public class TestWorker {
     @Test
     public void testInvalidAndValidJobs() {
         long invalidJobId, validJobId;
-        Job invalidJob, validJob;
 
         invalidJobId = queue.enqueue("VideoProcessing", "InvalidFormat");
         validJobId = queue.enqueue("VideoProcessing", "Video");
 
         worker.consumeAll();
 
-        invalidJob = queue.getJob(invalidJobId);
-        validJob = queue.getJob(validJobId);
+        assertEquals(
+                Status.FAILED,
+                queue.getJob(invalidJobId)
+                        .orElseThrow()
+                        .getStatus()
+                );
 
-        assertEquals(Status.FAILED, invalidJob.getStatus());
-        assertEquals(Status.COMPLETED, validJob.getStatus());
+        assertEquals(
+                Status.COMPLETED,
+                queue.getJob(validJobId)
+                        .orElseThrow()
+                        .getStatus()
+        );
 
-        assertNull(invalidJob.getResult());
-        assertNull(validJob.getError());
-        assertNotNull(invalidJob.getError());
-        assertNotNull(validJob.getResult());
+        assertNull(
+                queue.getJob(invalidJobId)
+                        .orElseThrow()
+                        .getResult()
+        );
+
+        assertNull(
+                queue.getJob(validJobId)
+                        .orElseThrow()
+                        .getError()
+        );
+
+        assertNotNull(
+                queue.getJob(invalidJobId)
+                        .orElseThrow()
+                        .getError()
+        );
+        assertNotNull(
+                queue.getJob(validJobId)
+                        .orElseThrow()
+                        .getResult()
+        );
     }
 
 
@@ -68,12 +111,22 @@ public class TestWorker {
         Exception exception = new IllegalArgumentException("Input type " + invalidType + "is not supported");
         String expectedError = String.valueOf(exception);
         long id = queue.enqueue(invalidType, "invalidPayload");
-        Job job = queue.getJob(id);
 
         assertDoesNotThrow(() -> worker.consumeAll());
 
-        assertEquals(Status.FAILED, job.getStatus());
-        assertEquals(expectedError, job.getError());
+        assertEquals(
+                Status.FAILED,
+                queue.getJob(id)
+                        .orElseThrow()
+                        .getStatus()
+        );
+
+        assertEquals(
+                expectedError,
+                queue.getJob(id)
+                        .orElseThrow()
+                        .getError()
+        );
     }
 
     /**
