@@ -27,7 +27,8 @@ public class TestWorker {
     @Test
     public void testPollAndProcess() {
         long id = queue.enqueue(JobType.ANALYTICS_PIPELINE, "{}");
-        worker.consumeAll();
+        // worker.consumeAll();
+        worker.pollAndProcess();
         Optional<Job> job = queue.getJob(id);
 
         assertEquals(
