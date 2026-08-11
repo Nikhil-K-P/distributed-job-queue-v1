@@ -47,6 +47,8 @@ public class Job {
             this.status = target;
         } else if(this.status == Status.RUNNING && target == Status.FAILED) {
             this.status = target;
+        } else if (this.status == Status.PENDING && target == Status.FAILED) {
+            this.status = target;
         } else {
             throw new IllegalStateException(
                     "A Job cannot move from " + this.status + " to " + target

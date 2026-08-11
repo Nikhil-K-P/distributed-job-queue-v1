@@ -49,6 +49,7 @@ public class IntegrationTest {
         assertEquals(Status.FAILED, jobs[1].getStatus());
         assertEquals(Status.COMPLETED, jobs[2].getStatus());
 
+        assertTrue(queue.isEmpty());
     }
 
 }

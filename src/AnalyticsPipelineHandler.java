@@ -3,9 +3,9 @@ public class AnalyticsPipelineHandler implements JobHandler {
     @Override
     public String process(String payload) {
         try {
-            int n = 10, seconds = 1;
+            int n = 10;
             for (int i = 0; i < n; i++) {
-                Thread.sleep(seconds * 1000);
+                Thread.sleep(50);
             }
             return "Pipeline Successful!";
         } catch (Exception e) {

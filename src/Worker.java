@@ -21,12 +21,9 @@ public class Worker {
 
     }
 
-    public void submitJob(Job job) {
+    private void submitJob(Job job) {
         JobType jobType = job.getType();
         String payload = job.getPayload();
-
-        // First start the job processing i.e. set status to RUNNING
-        job.markRunning();
 
         if (!registry.containsKey(jobType)) {
             String error = "Unregistered Job Type: " + jobType;
@@ -35,6 +32,8 @@ public class Worker {
         }
 
         JobHandler jobHandler = registry.get(jobType);
+
+        job.markRunning();
         try {
             String result = jobHandler.process(payload);
             job.markCompleted(result);

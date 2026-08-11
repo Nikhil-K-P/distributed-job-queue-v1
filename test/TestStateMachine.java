@@ -54,16 +54,20 @@ public class TestStateMachine {
     }
 
     @Test
-    public void testPendingToComplete() {
+    public void testPendingToFailed() {
 
-        assertThrowsExactly(IllegalStateException.class , () ->job.markCompleted("Success!"));
+        job.markFailed("Error!");
+
+        assertEquals(Status.FAILED, job.getStatus());
+
+        assertEquals(0, job.getAttempts());
 
     }
 
     @Test
-    public void testPendingToFailed() {
+    public void testPendingToComplete() {
 
-        assertThrowsExactly(IllegalStateException.class, () -> job.markFailed("Error!"));
+        assertThrowsExactly(IllegalStateException.class , () ->job.markCompleted("Success!"));
 
     }
 
@@ -84,6 +88,24 @@ public class TestStateMachine {
         job.markCompleted("Success!");
 
         assertThrowsExactly(IllegalStateException.class, () -> job.markFailed("Error!"));
+
+    }
+
+    @Test
+    public void testFailedToRunning() {
+
+        job.markFailed("Error");
+
+        assertThrowsExactly(IllegalStateException.class, () -> job.markRunning());
+
+    }
+
+    @Test
+    public void testFailedToComplete() {
+
+        job.markFailed("Error");
+
+        assertThrowsExactly(IllegalStateException.class, () -> job.markCompleted("Success"));
 
     }
 

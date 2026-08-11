@@ -6,9 +6,9 @@ public class VideoProcessingHandler implements JobHandler {
             throw new IllegalArgumentException("Does not support " + payload + " format");
         }
         try {
-            int n = 5, seconds = 1;
+            int n = 5;
             for (int i = 0; i < n; i++){
-                Thread.sleep(seconds * 1000);
+                Thread.sleep(50);
             }
             return "Video Processing Successful!";
         } catch (Exception e) {
