@@ -1,6 +1,7 @@
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 public class Worker {
 
@@ -43,16 +44,14 @@ public class Worker {
         }
     }
 
-    public void pollAndProcess() {
-        this.queue.dequeue()
-                .ifPresent(this::submitJob);
-
+    public boolean pollAndProcess() {
+        Optional<Job> job = this.queue.dequeue();
+        job.ifPresent(this::submitJob);
+        return job.isPresent();
     }
 
     public void consumeAll() {
-        while(!this.queue.isEmpty()) {
-            pollAndProcess();
-        }
+        while(pollAndProcess());
     }
 
 }
